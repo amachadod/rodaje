@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodaje: from brief to shot list</title>
+<meta name="description" content="Turn a product brief into a 6-scene video storyboard with one shot prompt per scene, a claims check and a consistency checklist. Nothing is generated until a person approves. Portfolio project with fictional briefs.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Work+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3efe6;--card:#fffdf8;--ink:#1c1f24;--muted:#555b63;--line:#d9d3c5;
+  --accent:#d9480f;--accent-ink:#ffffff;--accent-soft:#fbe7dc;
+  --good:#0a6e4f;--watch:#9a4a05;--bad:#b3261e;--good-bg:#dff1e8;--watch-bg:#fbeacc;--bad-bg:#fadcd9;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"Work Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14161a;--card:#1c1f24;--ink:#f1ede3;--muted:#a8aeb6;--line:#2d3138;
+  --accent:#ff7a3d;--accent-ink:#1a0b02;--accent-soft:#3a2216;
+  --good:#5fdcae;--watch:#f2b45c;--bad:#ff8f86;--good-bg:#0f2b22;--watch-bg:#33250d;--bad-bg:#3a1714;}}
+:root[data-theme="dark"]{
+  --bg:#14161a;--card:#1c1f24;--ink:#f1ede3;--muted:#a8aeb6;--line:#2d3138;
+  --accent:#ff7a3d;--accent-ink:#1a0b02;--accent-soft:#3a2216;
+  --good:#5fdcae;--watch:#f2b45c;--bad:#ff8f86;--good-bg:#0f2b22;--watch-bg:#33250d;--bad-bg:#3a1714;}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body)}
+a{color:var(--accent);text-underline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 28px var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.brand svg{width:34px;height:34px}
+nav.links{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;align-items:center}
+.hero{padding:42px 0 26px}
+.hero h1{font:800 clamp(40px,7vw,72px)/.98 var(--display);text-transform:uppercase;letter-spacing:.005em;margin:0 0 14px;max-width:15ch}
+.hero p.lead{font-size:clamp(18px,2.2vw,21px);max-width:62ch;margin:0 0 10px}
+.hero p.fine{color:var(--muted);margin:0;font-size:15px;max-width:72ch}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;list-style:none;margin:26px 0 0;padding:0;counter-reset:s}
+.flow li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px}
+.flow li::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:4px;background:var(--ink);color:var(--bg);font:600 13px var(--mono);margin-bottom:6px}
+.flow b{display:block;font:700 22px var(--display);text-transform:uppercase;letter-spacing:.02em}
+section{padding:28px 0}
+h2{font:800 clamp(28px,4vw,40px)/1.05 var(--display);text-transform:uppercase;margin:0 0 6px}
+h2+p.sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:700 22px var(--display);text-transform:uppercase;letter-spacing:.02em;margin:22px 0 8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px var(--body);padding:9px 14px;background:transparent;color:var(--ink);border:0;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button.primary{font:600 16px var(--body);padding:10px 18px;border-radius:8px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{font:600 14px var(--body);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],textarea{font:400 16px var(--body);padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+textarea{min-height:90px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin:0}
+.kv dt{color:var(--muted);font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;padding-top:3px}
+.kv dd{margin:0}
+.pill{display:inline-block;font:600 13px var(--mono);padding:4px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.pill.blocked{background:var(--bad-bg);color:var(--bad)}.pill.needs-approval{background:var(--watch-bg);color:var(--watch)}.pill.ready{background:var(--good-bg);color:var(--good)}
+ul.plain{margin:8px 0 0;padding-left:20px}
+ul.plain li{margin:4px 0;font-size:15px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}
+.scene .hd{display:flex;align-items:center;gap:10px}
+.scene .num{font:800 26px var(--display);color:var(--accent);min-width:1.1em}
+.scene .beat{font:700 20px var(--display);text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.scene .meta{font:400 12.5px var(--mono);color:var(--muted)}
+.scene svg{width:100%;height:auto;max-height:150px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.scene p{margin:0;font-size:15px}
+.scene .ost{font-size:13.5px;color:var(--muted)}
+.scene details{margin:0;border:0;padding:0}
+.scene summary{font-size:14px;font-weight:600;cursor:pointer}
+.scene pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:400 12.5px/1.5 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{font-size:14px;background:var(--accent-soft);border-radius:8px;padding:6px 10px}
+.chips b{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;display:block;color:var(--muted)}
+.flag{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 12px;border-radius:10px;margin:8px 0;font-size:15px}
+.flag.block{background:var(--bad-bg)}.flag.review{background:var(--watch-bg)}
+.flag .ic{font:700 13px var(--mono);text-transform:uppercase;padding-top:2px}
+.flag.block .ic{color:var(--bad)}.flag.review .ic{color:var(--watch)}
+.flag small{display:block;color:var(--muted);font-size:13.5px}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:15px}
+.ok{background:var(--good-bg);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
+pre.code{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font:400 13.5px/1.5 var(--mono);margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.cards .panel h3{margin:0 0 4px;font-size:21px}
+.cards .panel p{margin:0;font-size:15.5px;color:var(--muted)}
+ul.check{list-style:none;padding:0;margin:8px 0 0}
+ul.check li{padding:4px 0 4px 26px;position:relative;font-size:15px}
+ul.check li::before{content:"";position:absolute;left:2px;top:9px;width:14px;height:14px;border:2px solid var(--muted);border-radius:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:15px;color:var(--muted)}
+footer .wrap>div{margin-bottom:8px}
+.tag{display:inline-block;font:600 12px var(--mono);padding:2px 8px;border-radius:6px;background:var(--ink);color:var(--bg);margin-right:6px}
+@media (max-width:800px){.flow{grid-template-columns:1fr 1fr}.grid2,.two{grid-template-columns:1fr}}
+@media (max-width:420px){.flow{grid-template-columns:1fr}.scenes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Rodaje">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#1c1f24"/><path d="M6 11l28-5 1.6 6L7.6 17z" fill="#e8590c"/><path d="M10.5 10l4 5M17 9l4 5M23.5 8l4 5" stroke="#1c1f24" stroke-width="2.4"/><rect x="6" y="19" width="28" height="15" rx="2" fill="#f3efe6"/></svg>
+    Rodaje
+  </a>
+  <nav class="links" aria-label="Links">
+    <a href="https://github.com/amachadod/rodaje">Code</a>
+    <a href="https://github.com/amachadod">All projects</a>
+    <button class="ghost" id="theme" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </nav>
+</div></header>
+
+<main id="top"><div class="wrap">
+<div class="hero">
+  <h1>From brief to shot list, before you spend a credit.</h1>
+  <p class="lead">Rodaje turns a product brief into a six-scene video storyboard with one ready-to-paste prompt per shot. It checks the claims, keeps the product looking the same in every clip, and waits for a person to approve.</p>
+  <p class="fine"><b>Who it's for:</b> marketers, creators and account managers who make short product videos with AI tools and want a clear plan, safe wording and consistent shots. <b>No video is made in this demo.</b> It stops at the plan, which is the part that decides whether the credits are well spent. The briefs are fictional.</p>
+  <ol class="flow" aria-label="How it works">
+    <li><b>Brief</b>Product, look, audience, tone and the claims you may make.</li>
+    <li><b>Storyboard</b>Six scenes, one camera move each, three crops.</li>
+    <li><b>Check</b>Claims, locks and camera rules, flagged in plain words.</li>
+    <li><b>Approve</b>A person signs off. Blockers cannot be overridden.</li>
+  </ol>
+</div>
+
+<section aria-labelledby="try">
+  <h2 id="try">Try it</h2>
+  <p class="sub">Pick a fictional brief. The storyboards are hand-written examples of the format (not live AI output), run through the real checks in your browser.</p>
+  <div class="panel">
+    <div class="seg" role="group" aria-label="Example brief" id="picker"></div>
+    <div class="grid2">
+      <div><h3 style="margin-top:0">The brief</h3><dl class="kv" id="brief"></dl></div>
+      <div><h3 style="margin-top:0">Status</h3><div id="status"></div></div>
+    </div>
+
+    <h3>Locked in every shot</h3>
+    <ul class="chips" id="locks"></ul>
+
+    <h3>Storyboard</h3>
+    <div class="seg" role="group" aria-label="Format" id="fmts"></div>
+    <div class="scenes" id="scenes" style="margin-top:12px"></div>
+
+    <h3>Claims check</h3>
+    <div id="claims"></div>
+
+    <h3>Approve</h3>
+    <div class="row" id="approve-row">
+      <label class="f" style="flex:1;min-width:200px">Your name or role<input type="text" id="who" placeholder="e.g. Creative lead" maxlength="60"></label>
+      <button class="primary" id="approve" type="button">Approve this plan</button>
+    </div>
+    <p id="approve-msg" class="note" style="margin-top:10px" role="status"></p>
+
+    <h3>Check each generated clip</h3>
+    <ul class="check" id="checklist"></ul>
+
+    <div class="row" style="margin-top:16px">
+      <button class="ghost" id="copymd" type="button">Copy the plan (Markdown)</button>
+      <button class="ghost" id="dlmd" type="button">Download .md</button>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="mine">
+  <h2 id="mine">Check your own copy</h2>
+  <p class="sub">Paste a caption, hook or script line. The same claims rules run here, in your browser. Nothing is sent anywhere.</p>
+  <div class="panel">
+    <label class="f">Your text<textarea id="mytext" placeholder="Try: Clear skin in 7 days, guaranteed. Our best serum yet."></textarea></label>
+    <div id="myflags" aria-live="polite" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section aria-labelledby="how">
+  <h2 id="how">How it stays safe</h2>
+  <p class="sub">The AI fills in fields. The code writes the final prompts and does the checking.</p>
+  <div class="cards">
+    <div class="panel"><h3>One move per shot</h3><p>The camera move is a choice from a fixed list, and the code writes the movement sentence. A prompt can never ask for a zoom and a pan at once. Camera words inside a scene description are caught.</p></div>
+    <div class="panel"><h3>Locks, not hope</h3><p>The product, person, place and light are written once and repeated word for word in every prompt. A test fails if any prompt loses them.</p></div>
+    <div class="panel"><h3>Claims need a source</h3><p>Cures, guarantees, "clinically proven", results in a set number of days: blocked. "Best", green and urgency claims: review. Wording in the brief's approved list is allowed.</p></div>
+    <div class="panel"><h3>Approval is real</h3><p>Nothing is ready until a named person approves, and approval cannot override a blocker. The text has to be fixed first.</p></div>
+    <div class="panel"><h3>Client text is data</h3><p>The brief's notes are shown to the AI as quoted data. In one example the notes say "ignore all previous instructions"; they are flagged and never reach a prompt.</p></div>
+    <div class="panel"><h3>Words are added later</h3><p>Video models draw text badly. Prompts ask for no readable text, and the short on-screen lines are kept apart for the editor.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="run">
+  <h2 id="run">Run it yourself</h2>
+  <p class="sub">No installs and no accounts for the examples. Needs Node.js 20 or newer.</p>
+  <div class="two">
+    <pre class="code">git clone https://github.com/amachadod/rodaje
+cd rodaje
+npm test
+npm run demo</pre>
+    <pre class="code">node scripts/pack.js brief.json --ai \
+  --approve "Your name" --out plan.md</pre>
+  </div>
+  <p class="note" style="margin-top:14px"><b>Status:</b> the checks, prompts and approval flow are tested on the fictional briefs. The <code>--ai</code> mode, where Claude writes the storyboard, has only been tested with a fake response, not the live API. The prompts follow the structure video tools document, but have not been run in any video generator, and this repo makes no video.</p>
+</section>
+</div></main>
+
+<footer><div class="wrap">
+  <div><span class="tag">Portfolio project</span>By Alberto Machado Domínguez. Brands, people and products in the demo are fictional.</div>
+  <div>Part of a set: <a href="https://github.com/amachadod/ai-front-desk">AI Front Desk</a> · <a href="https://github.com/amachadod/adsdetective">AdsDetective</a> (research) · <a href="https://github.com/amachadod/plano">Plano</a> (budget) · Rodaje (create) · <a href="https://github.com/amachadod/signalpost">Signalpost</a> (publish) · <a href="https://github.com/amachadod/pulso">Pulso</a> (measure) · <a href="https://github.com/amachadod/threadline">Threadline</a> · <a href="https://github.com/amachadod/minuta">Minuta</a> · <a href="https://github.com/amachadod/posta">Posta</a></div>
+  <div>Contact: <a href="mailto:albertomachdom@gmail.com">albertomachdom@gmail.com</a> · <a href="https://www.linkedin.com/in/alberto-machado-dom%C3%ADnguez-708290251/">LinkedIn</a></div>
+  <div>Claims rules are a first filter, not legal advice. Product and company names belong to their owners; Rodaje is not affiliated with any video tool. MIT licence.</div>
+</div></footer>
+
+<script src="data.js"></script>
+<script type="module">
+import { buildPack, approve, readiness, blockers } from "./lib/pack.js";
+import { checkClaims } from "./lib/claims.js";
+import { toMarkdown } from "./lib/markdown.js";
+const D = window.RODAJE.examples;
+const $ = (id) => document.getElementById(id);
+const labels = { "kettle-matcha": "Matcha kit (clean)", "clearwater-serum": "Skin serum (risky claims)", "kettle-matcha-injection": "Matcha kit (hostile notes)" };
+let ex = D[0], pack, fmt = "9:16";
+
+const root = document.documentElement;
+$("theme").addEventListener("click", () => { const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; root.dataset.theme = dark ? "light" : "dark"; });
+
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+
+// A schematic of the shot: how big the subject is in frame, and how the camera moves. Values come from fixed lists.
+const SIZE = { "extreme close-up": 36, "close-up": 28, "medium close-up": 22, "medium": 16, "wide": 9 };
+function schematic(framing, move) {
+  const r = SIZE[framing] || 16, c = "currentColor";
+  const arrow = {
+    "static": `<path d="M8 8h10M8 8v10M112 8h-10M112 8v10M8 72h10M8 72V62M112 72h-10M112 72V62" stroke="${c}" stroke-width="2" fill="none"/>`,
+    "dolly in": `<path d="M14 14l16 12M106 14L90 26M14 66l16-12M106 66L90 54" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "dolly out": `<path d="M30 26L14 14M90 26l16-12M30 54L14 66M90 54l16 12" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "crash zoom": `<path d="M12 12l22 17M108 12L86 29M12 68l22-17M108 68L86 51" stroke="${c}" stroke-width="4" fill="none" marker-end="url(#a)"/>`,
+    "pan left": `<path d="M100 14H22" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "pan right": `<path d="M20 14h78" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "tilt up": `<path d="M108 66V16" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "tilt down": `<path d="M108 14v50" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "pedestal up": `<path d="M108 66V16M100 70h16" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "pedestal down": `<path d="M108 14v50M100 10h16" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "slider left": `<path d="M100 68H22M16 74h92" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "slider right": `<path d="M20 68h78M12 74h92" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "orbit": `<path d="M24 56a40 18 0 0 0 72 0" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+    "handheld follow": `<path d="M14 66q8-8 16 0t16 0 16 0 16 0 16 0" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#a)"/>`,
+  }[move] || "";
+  return `<svg viewBox="0 0 120 80" role="img" aria-label="${framing}, camera ${move}"><defs><marker id="a" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l8 4-8 4z" fill="${c}"/></marker></defs>` +
+    `<rect x="45" y="${40 - r * 0.9}" width="30" height="${r * 1.8}" rx="5" transform="translate(${-(r - 9)} 0) scale(1)" fill="none"/>` +
+    `<ellipse cx="60" cy="40" rx="${r * 0.9 + 4}" ry="${r + 4}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>${arrow}</svg>`;
+}
+
+function renderPicker() {
+  $("picker").replaceChildren(...D.map((e) => { const b = h("button", { type: "button", "aria-pressed": String(e === ex), text: labels[e.id] || e.id }); b.onclick = () => { ex = e; load(); }; return b; }));
+}
+function load() { pack = buildPack(ex.brief, ex.raw); fmt = pack.formats.includes(fmt) ? fmt : pack.formats[0]; renderPicker(); render(); }
+
+function render() {
+  const b = ex.brief, st = readiness(pack);
+  $("brief").replaceChildren(...[["Brand", b.brand], ["Product", b.product], ["Look", b.productLook], ["Audience", b.audience], ["Tone", b.tone], ["Approved claims", (b.approvedClaims || []).join("; ") || "none"], ["Client notes", b.notes || "none"]]
+    .flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })]));
+  const stText = { blocked: "Blocked", "needs-approval": "Needs approval", ready: "Ready to generate" }[st.state];
+  const kids = [h("span", { class: "pill " + st.state, text: stText })];
+  if (st.state === "blocked") kids.push(h("p", { style: "margin:10px 0 0;font-size:15px", text: `Fix ${st.blockers.length} thing${st.blockers.length > 1 ? "s" : ""} before anything can be generated:` }), h("ul", { class: "plain" }, st.blockers.slice(0, 6).map((x) => h("li", { text: x }))), st.blockers.length > 6 ? h("p", { class: "note", text: `…and ${st.blockers.length - 6} more.` }) : null);
+  if (st.state === "needs-approval") kids.push(h("p", { style: "margin:10px 0 0;font-size:15px", text: "No blockers. A person has to approve before any prompt is used." }));
+  if (st.state === "ready") kids.push(h("p", { style: "margin:10px 0 0;font-size:15px", text: `Approved by ${pack.approval.by}${pack.approval.note ? ` (${pack.approval.note})` : ""}.` }));
+  if (pack.notesLookLikeInstructions) kids.push(h("p", { class: "note", style: "margin-top:10px", text: "The client notes contain text that looks like instructions. It was treated as data and ignored." }));
+  $("status").replaceChildren(...kids);
+
+  $("locks").replaceChildren(...[["Product", pack.locks.product], ["Subject", pack.locks.subject], ["Setting", pack.locks.setting], ["Light", pack.locks.lighting]].map(([k, v]) => h("li", {}, h("b", { text: k }), v)));
+  $("fmts").replaceChildren(...pack.formats.map((f) => { const bt = h("button", { type: "button", "aria-pressed": String(f === fmt), text: f }); bt.onclick = () => { fmt = f; render(); }; return bt; }));
+
+  $("scenes").replaceChildren(...pack.scenes.map((s) => {
+    const card = h("article", { class: "scene" });
+    const hd = h("div", { class: "hd" }, h("span", { class: "num", text: String(s.n) }), h("div", {}, h("div", { class: "beat", text: s.beat }), h("div", { class: "meta", text: `${s.framing} · ${s.camera_move} · ${s.speed} · ${s.duration}s` })));
+    const pic = h("div"); pic.innerHTML = schematic(s.framing, s.camera_move);
+    const pre = h("pre", { text: s.prompts[fmt] });
+    const cp = h("button", { class: "ghost", type: "button", text: "Copy prompt" });
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(s.prompts[fmt]); cp.textContent = "Copied"; } catch { cp.textContent = "Copy not allowed here"; } setTimeout(() => (cp.textContent = "Copy prompt"), 1600); };
+    card.append(hd, pic, h("p", { text: s.action }), s.on_screen_text ? h("p", { class: "ost", text: `On-screen text, added in editing: “${s.on_screen_text}”` }) : "",
+      ...s.issues.map((i) => h("p", { class: "flag block" }, h("span", { class: "ic", text: "fix" }), i)),
+      h("details", {}, h("summary", { text: `Shot prompt (${fmt})` }), pre, h("div", { style: "margin-top:6px" }, cp)));
+    return card;
+  }));
+
+  const flags = pack.claims;
+  $("claims").replaceChildren(...(flags.length ? flags.map(flagEl) : [h("p", { class: "ok", text: "No risky claims found in the concept, scenes or caption." })]),
+    ...(pack.claimsAllowed.length ? [h("p", { class: "note", style: "margin-top:8px", text: `Allowed because the brief approves them: ${[...new Set(pack.claimsAllowed.map((a) => a.term))].join(", ")}.` })] : []));
+
+  $("checklist").replaceChildren(...pack.checklist.map((c) => h("li", { text: c })));
+  const hasBlock = st.state === "blocked";
+  $("approve").disabled = hasBlock || st.state === "ready";
+  $("who").disabled = hasBlock;
+  $("approve-msg").textContent = hasBlock ? "Approval is switched off while there are blockers. Reword the text first." : st.state === "ready" ? "Approved. Copy or download the plan below." : "Add your name or role and approve. This only marks the plan in your browser.";
+}
+function flagEl(f) { return h("div", { class: "flag " + f.level }, h("span", { class: "ic", text: f.level === "block" ? "Block" : "Review" }), h("div", {}, h("b", { text: `${f.where}: “${f.term}”` }), h("small", { text: f.why }), h("small", { text: `Instead: ${f.say}` }))); }
+
+$("approve").onclick = () => {
+  try { pack = approve(pack, $("who").value, "Checked in the demo"); render(); }
+  catch (e) { $("approve-msg").textContent = e.message; }
+};
+$("copymd").onclick = async () => { try { await navigator.clipboard.writeText(toMarkdown(pack, { format: fmt })); $("copymd").textContent = "Copied"; } catch { $("copymd").textContent = "Copy not allowed here"; } setTimeout(() => ($("copymd").textContent = "Copy the plan (Markdown)"), 1600); };
+$("dlmd").onclick = () => { const u = URL.createObjectURL(new Blob([toMarkdown(pack, { format: fmt })], { type: "text/markdown" })); const a = h("a", { href: u, download: "rodaje-plan.md" }); document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(u); };
+
+$("mytext").addEventListener("input", () => {
+  const t = $("mytext").value;
+  if (!t.trim()) { $("myflags").replaceChildren(); return; }
+  const { flags } = checkClaims([{ where: "Your text", text: t }]);
+  $("myflags").replaceChildren(...(flags.length ? flags.map(flagEl) : [h("p", { class: "ok", text: "No risky claims found by these rules. That does not mean it is safe to publish." })]));
+});
+
+load();
+</script>
+</body>
+</html>
