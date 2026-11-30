@@ -1,0 +1,78 @@
+{
+ "_note": "Example output written by hand to show the format. It is not live AI output.",
+ "concept": {
+  "title": "Your first bowl",
+  "idea": "A calm morning in a real kitchen shows how simple a first bowl of matcha is. The kit does the explaining, so the video stays quiet and close.",
+  "hook": "A hand lifts the green tin from the counter in the first two seconds.",
+  "cta": "Start your first bowl"
+ },
+ "locks": {
+  "product": "a matte sage-green ceramic tin about 8 cm tall with a bamboo lid and a plain cream label with no readable text, next to a small bamboo whisk",
+  "subject": "a woman in her late twenties with shoulder-length dark hair and a cream knit sweater",
+  "setting": "a small sunlit kitchen with a pale wooden counter and a window on the left",
+  "lighting": "Soft morning window light with warm tones, gentle shadows and a calm mood"
+ },
+ "scenes": [
+  {
+   "opening": "a hand resting beside the tin on the wooden counter",
+   "action": "a hand reaches in and lifts the tin from the counter",
+   "framing": "close-up",
+   "camera_move": "slider right",
+   "speed": "medium",
+   "duration": 5,
+   "end_frame": "the tin held at chest height with the lid side up",
+   "on_screen_text": "Meet the starter kit"
+  },
+  {
+   "opening": "the tin held still in soft light",
+   "action": "the lid and the bamboo detail come into sharp focus as light moves across the ceramic",
+   "framing": "extreme close-up",
+   "camera_move": "dolly in",
+   "speed": "slow",
+   "duration": 4,
+   "end_frame": "the bamboo lid fills the centre of the frame",
+   "on_screen_text": "Stone-ground in small batches"
+  },
+  {
+   "opening": "both hands holding the tin over the counter",
+   "action": "she opens the lid and tilts the tin to show the bright green powder",
+   "framing": "medium close-up",
+   "camera_move": "tilt down",
+   "speed": "slow",
+   "duration": 5,
+   "end_frame": "the open tin with powder visible, her hands steady",
+   "on_screen_text": "Open. Scoop. Whisk."
+  },
+  {
+   "opening": "a small bowl on the counter with a little powder in it",
+   "action": "the bamboo whisk moves in quick circles and a fine green foam forms",
+   "framing": "extreme close-up",
+   "camera_move": "dolly out",
+   "speed": "medium",
+   "duration": 5,
+   "end_frame": "the bowl of foamy matcha in the centre",
+   "on_screen_text": "A minute is all it takes"
+  },
+  {
+   "opening": "she stands by the window holding the bowl",
+   "action": "she lifts the bowl and takes a slow sip, then looks out of the window",
+   "framing": "medium",
+   "camera_move": "slider left",
+   "speed": "slow",
+   "duration": 6,
+   "end_frame": "she lowers the bowl with a relaxed smile",
+   "on_screen_text": "Calm, in a bowl"
+  },
+  {
+   "opening": "she faces the camera with the tin in one hand",
+   "action": "she holds the tin out toward the camera and smiles",
+   "framing": "medium close-up",
+   "camera_move": "dolly in",
+   "speed": "slow",
+   "duration": 5,
+   "end_frame": "the tin centred with open space above it for text",
+   "on_screen_text": "Kettle & Co Matcha kit"
+  }
+ ],
+ "caption": "Your first bowl of matcha, made in a real kitchen. Stone-ground in small batches and shipped in plastic-free packaging."
+}

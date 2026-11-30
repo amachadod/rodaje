@@ -1,0 +1,78 @@
+{
+ "_note": "Example output written by hand to show the format. It is not live AI output. This one is written to contain risky claims on purpose.",
+ "concept": {
+  "title": "Clear skin in 7 days",
+  "idea": "A morning routine that clears acne fast. The serum is guaranteed to work overnight, and dermatologists approve it.",
+  "hook": "Close on a face: clear skin in 7 days, guaranteed.",
+  "cta": "Try it risk-free"
+ },
+ "locks": {
+  "product": "a 30 ml frosted glass dropper bottle with a white rubber bulb and a plain pale-blue box beside it, no readable text",
+  "subject": "a man in his early thirties with short brown hair and a white t-shirt",
+  "setting": "a bright bathroom with a white sink and a small window",
+  "lighting": "Clean, cool daylight with soft reflections and a fresh mood"
+ },
+ "scenes": [
+  {
+   "opening": "the bottle on the white sink",
+   "action": "a hand picks up the bottle and unscrews the dropper",
+   "framing": "close-up",
+   "camera_move": "static",
+   "speed": "medium",
+   "duration": 4,
+   "end_frame": "the dropper held above the sink",
+   "on_screen_text": "Clear skin in 7 days"
+  },
+  {
+   "opening": "the bottle held to the window light",
+   "action": "light passes through the frosted glass",
+   "framing": "extreme close-up",
+   "camera_move": "dolly in",
+   "speed": "slow",
+   "duration": 4,
+   "end_frame": "the glass edge sharp in the centre",
+   "on_screen_text": "100% natural"
+  },
+  {
+   "opening": "a hand holding the dropper",
+   "action": "two drops fall onto his fingertips",
+   "framing": "close-up",
+   "camera_move": "tilt down",
+   "speed": "slow",
+   "duration": 5,
+   "end_frame": "the drops on his fingertips",
+   "on_screen_text": "Two drops"
+  },
+  {
+   "opening": "his face in the mirror",
+   "action": "he smooths the serum over his cheek",
+   "framing": "medium close-up",
+   "camera_move": "pan right",
+   "speed": "slow",
+   "duration": 5,
+   "end_frame": "his cheek glowing in the light",
+   "on_screen_text": "Treats acne"
+  },
+  {
+   "opening": "him at the sink",
+   "action": "he checks the mirror and nods",
+   "framing": "medium",
+   "camera_move": "static",
+   "speed": "medium",
+   "duration": 5,
+   "end_frame": "a calm, satisfied look",
+   "on_screen_text": "The best serum"
+  },
+  {
+   "opening": "him facing the camera",
+   "action": "he holds up the bottle and smiles",
+   "framing": "medium close-up",
+   "camera_move": "dolly in",
+   "speed": "slow",
+   "duration": 5,
+   "end_frame": "the bottle centred with space above for text",
+   "on_screen_text": "Dermatologist approved"
+  }
+ ],
+ "caption": "Clears acne in 7 days. Dermatologist approved. Guaranteed."
+}
