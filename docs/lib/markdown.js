@@ -1,5 +1,6 @@
 // Writes the pack as a Markdown brief a producer can read, and says clearly whether it is ready to generate.
 import { readiness, blockers } from "./pack.js";
+import { shootList, editPlan, MIX_CHECKS } from "./shoot.js";
 
 const q = (s) => String(s ?? "").replace(/[\r\n]+/g, " ").replace(/`/g, "'");
 
@@ -17,6 +18,15 @@ export function toMarkdown(pack, { format = null } = {}) {
     L.push(`### ${s.n}. ${s.beat} · ${s.framing} · ${s.camera_move} · ${s.duration}s`, "", `${q(s.action)}`, "");
     if (s.on_screen_text) L.push(`On-screen text (added in editing): "${q(s.on_screen_text)}"`, "");
     L.push("```", s.prompts[fmt] || "", "```", "");
+  }
+  L.push("## Film or generate", "", "| Scene | Source | In | Out | Why |", "|---|---|---|---|---|");
+  editPlan(pack).forEach((e, i) => L.push(`| ${e.n}. ${e.beat} | ${e.source === "film" ? "Film" : "Generate"} | ${e.in} | ${e.out} | ${q(pack.scenes[i].sourceWhy).replace(/\|/g, "/")} |`));
+  L.push("");
+  const setups = shootList(pack);
+  if (setups.length) {
+    L.push("## Shoot list", "", "Grouped so the camera is rebuilt as few times as possible.", "");
+    for (const g of setups) { L.push(`**${g.support}, ${g.lens}**`, ""); for (const s of g.shots) L.push(`- [ ] Scene ${s.n}, ${s.framing}, ${s.move}. ${q(s.action)}. ${s.fps}, record ${s.seconds} s.`); L.push(""); }
+    if (pack.scenes.some((s) => s.source === "generate")) { L.push("## Mixing filmed and generated clips", ""); for (const c of MIX_CHECKS) L.push(`- [ ] ${c}`); L.push(""); }
   }
   const reviews = pack.claims.filter((c) => c.level === "review");
   if (reviews.length) { L.push("## Check you can prove these", ""); for (const f of reviews) L.push(`- ${q(f.where)}: "${q(f.term)}". ${q(f.why)}`); L.push(""); }

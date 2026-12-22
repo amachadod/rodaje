@@ -6,6 +6,7 @@ import { MOVES, SPEEDS, CAMERA_WORDS } from "../src/moves.js";
 import { FORMATS } from "../src/formats.js";
 import { checkClaims, looksLikeInstructions } from "../src/claims.js";
 import { BEATS, validateBrief, validatePack, assemblePrompt, buildPack, blockers, readiness, approve } from "../src/pack.js";
+import { suggestSource, setSource, shootList, editPlan, shootCsv } from "../src/shoot.js";
 import { toMarkdown } from "../src/markdown.js";
 import { buildPrompt, generateRaw, PACK_TOOL } from "../src/claude.js";
 
@@ -145,6 +146,55 @@ test("Editing the risky text clears the blockers", () => {
   assert.equal(readiness(approve(pack, "Alberto")).state, "ready");
 });
 
+// ---- Film or generate
+
+test("Source: hands or people are filmed, everything else can be generated, and the reason is shown", () => {
+  assert.equal(suggestSource({ opening: "", action: "a hand lifts the tin", end_frame: "" }).source, "film");
+  assert.equal(suggestSource({ opening: "the tin on a table", action: "light moves across the ceramic", end_frame: "the lid" }).source, "generate");
+  for (const s of matcha().scenes) assert.ok(s.sourceWhy.length > 10);
+  assert.deepEqual(new Set(matcha().scenes.map((s) => s.source)), new Set(["film", "generate"]));
+});
+
+test("A person can change the source, and that cancels the approval", () => {
+  const ok = approve(matcha(), "Alberto"), n = setSource(ok, 1, "generate");
+  assert.equal(n.scenes[0].source, "generate");
+  assert.equal(n.scenes[0].sourceWhy, "Changed by a person.");
+  assert.equal(readiness(n).state, "needs-approval");
+  assert.equal(readiness(ok).state, "ready");
+  assert.throws(() => setSource(ok, 1, "magic"), /film or generate/);
+});
+
+test("Shoot list: every filmed scene once, grouped by setup, no generated scenes", () => {
+  const p = matcha(), g = shootList(p), ns = g.flatMap((x) => x.shots.map((s) => s.n)).sort();
+  assert.deepEqual(ns, p.scenes.filter((s) => s.source === "film").map((s) => s.n));
+  assert.equal(new Set(g.map((x) => x.support + x.lens)).size, g.length);
+  for (const x of g) assert.ok(x.support && x.lens);
+});
+
+test("Every camera move and framing has a real-camera setup", () => {
+  for (const camera_move of Object.keys(MOVES)) { const p = matcha(); p.scenes[0] = { ...p.scenes[0], camera_move, source: "film" }; assert.ok(shootList(p).every((g) => g.support && g.lens), camera_move); }
+});
+
+test("Edit plan: scenes follow each other with no gap, and the total matches", () => {
+  const p = matcha(), e = editPlan(p);
+  for (let i = 1; i < e.length; i++) assert.equal(e[i].in, e[i - 1].out);
+  const total = p.scenes.reduce((n, s) => n + s.duration, 0);
+  assert.equal(e.at(-1).out, `00:00:${String(total).padStart(2, "0")}`);
+});
+
+test("CSV: one row per scene, and a cell cannot start a formula", () => {
+  const p = matcha(); p.scenes[0].on_screen_text = "=1+1";
+  const csv = shootCsv(p);
+  assert.equal(csv.trim().split("\n").length, 7);
+  assert.ok(csv.includes("'=1+1"));
+});
+
+test("Markdown: shows the shoot list and the mixing checks", () => {
+  const md = toMarkdown(matcha());
+  assert.match(md, /## Shoot list/);
+  assert.match(md, /labelling AI-generated video/);
+});
+
 // ---- Untrusted text
 
 test("Notes that look like instructions are flagged and never reach the prompts", () => {
@@ -225,7 +275,7 @@ test("The example packs are labelled as hand-written, not live AI output", () =>
 });
 
 test("The demo page uses the same code as src (run npm run build:demo after changing src)", () => {
-  for (const f of ["moves.js", "formats.js", "claims.js", "pack.js", "markdown.js"]) assert.equal(readFileSync(new URL(`../docs/lib/${f}`, import.meta.url), "utf8"), readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"), f);
+  for (const f of ["moves.js", "formats.js", "claims.js", "shoot.js", "pack.js", "markdown.js"]) assert.equal(readFileSync(new URL(`../docs/lib/${f}`, import.meta.url), "utf8"), readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"), f);
 });
 
 test("No secrets are stored", () => {

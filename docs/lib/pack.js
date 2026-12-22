@@ -3,6 +3,7 @@
 import { FRAMINGS, SPEEDS, MOVES, CAMERA_WORDS } from "./moves.js";
 import { FORMATS } from "./formats.js";
 import { checkClaims, looksLikeInstructions } from "./claims.js";
+import { SOURCES, suggestSource } from "./shoot.js";
 
 export const BEATS = ["Hook", "Product reveal", "In hand", "Close detail", "In use", "Closing hero"];
 const clip = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -39,6 +40,9 @@ export function validatePack(raw, brief) {
     const d = Number(s.duration);
     sc.duration = Number.isFinite(d) ? Math.min(10, Math.max(3, Math.round(d))) : (fixes.push(`Scene ${i + 1}: duration set to 5 seconds.`), 5);
     if (words(sc.on_screen_text).length > 8) { sc.on_screen_text = words(sc.on_screen_text).slice(0, 8).join(" "); fixes.push(`Scene ${i + 1}: on-screen text shortened to 8 words.`); }
+    const hint = suggestSource(sc);
+    sc.source = SOURCES.includes(s.source) ? s.source : hint.source;
+    sc.sourceWhy = sc.source === hint.source ? hint.why : "Chosen in the storyboard.";
     sc.issues = [];
     for (const f of ["opening", "action", "end_frame"]) if (CAMERA_WORDS.test(sc[f])) sc.issues.push(`Camera movement is written in the ${f.replace("_", " ")}. Move it to the camera field, so the shot has only one move.`);
     return sc;

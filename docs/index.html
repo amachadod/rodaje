@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rodaje: from brief to shot list</title>
-<meta name="description" content="Turn a product brief into a 6-scene video storyboard with one shot prompt per scene, a claims check and a consistency checklist. Nothing is generated until a person approves. Portfolio project with fictional briefs.">
+<meta name="description" content="Turn a product brief into a 6-scene video plan: which shots to film, which to generate with AI, a shoot list, prompts, a claims check and a consistency checklist. Nothing is generated until a person approves. Portfolio project with fictional briefs.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,11 +120,11 @@ footer .wrap>div{margin-bottom:8px}
 <main id="top"><div class="wrap">
 <div class="hero">
   <h1>From brief to shot list, before you spend a credit.</h1>
-  <p class="lead">Rodaje turns a product brief into a six-scene video storyboard with one ready-to-paste prompt per shot. It checks the claims, keeps the product looking the same in every clip, and waits for a person to approve.</p>
-  <p class="fine"><b>Who it's for:</b> marketers, creators and account managers who make short product videos with AI tools and want a clear plan, safe wording and consistent shots. <b>No video is made in this demo.</b> It stops at the plan, which is the part that decides whether the credits are well spent. The briefs are fictional.</p>
+  <p class="lead">Rodaje turns a product brief into a six-scene video plan. It says which shots to film with a real camera and which can be generated with AI, writes the shoot list and the prompts, and checks the claims before anyone approves.</p>
+  <p class="fine"><b>Who it's for:</b> filmmakers, marketers and content teams who mix real footage with AI clips and want a clear plan, safe wording and consistent shots. <b>No video is made in this demo.</b> It stops at the plan, which is the part that decides whether the credits are well spent. The briefs are fictional.</p>
   <ol class="flow" aria-label="How it works">
     <li><b>Brief</b>Product, look, audience, tone and the claims you may make.</li>
-    <li><b>Storyboard</b>Six scenes, one camera move each, three crops.</li>
+    <li><b>Film or generate</b>Six scenes. Real camera for hands and people, AI where it fits.</li>
     <li><b>Check</b>Claims, locks and camera rules, flagged in plain words.</li>
     <li><b>Approve</b>A person signs off. Blockers cannot be overridden.</li>
   </ol>
@@ -147,6 +147,10 @@ footer .wrap>div{margin-bottom:8px}
     <div class="seg" role="group" aria-label="Format" id="fmts"></div>
     <div class="scenes" id="scenes" style="margin-top:12px"></div>
 
+    <h3>Shoot list</h3>
+    <p style="margin:0 0 10px;font-size:15px;color:var(--muted)">The scenes you film, grouped so the camera is rebuilt as few times as possible. Lenses are full-frame starting points.</p>
+    <div id="shoot"></div>
+
     <h3>Claims check</h3>
     <div id="claims"></div>
 
@@ -163,6 +167,7 @@ footer .wrap>div{margin-bottom:8px}
     <div class="row" style="margin-top:16px">
       <button class="ghost" id="copymd" type="button">Copy the plan (Markdown)</button>
       <button class="ghost" id="dlmd" type="button">Download .md</button>
+      <button class="ghost" id="dlcsv" type="button">Download shoot list (.csv)</button>
     </div>
   </div>
 </section>
@@ -206,7 +211,7 @@ npm run demo</pre>
 
 <footer><div class="wrap">
   <div><span class="tag">Portfolio project</span>By Alberto Machado Domínguez. Brands, people and products in the demo are fictional.</div>
-  <div>Part of a set: <a href="https://github.com/amachadod/ai-front-desk">AI Front Desk</a> · <a href="https://github.com/amachadod/adsdetective">AdsDetective</a> (research) · <a href="https://github.com/amachadod/plano">Plano</a> (budget) · Rodaje (create) · <a href="https://github.com/amachadod/signalpost">Signalpost</a> (publish) · <a href="https://github.com/amachadod/pulso">Pulso</a> (measure) · <a href="https://github.com/amachadod/threadline">Threadline</a> · <a href="https://github.com/amachadod/minuta">Minuta</a> · <a href="https://github.com/amachadod/posta">Posta</a></div>
+  <div>Part of a set: <a href="https://github.com/amachadod/ai-front-desk">AI Front Desk</a> · <a href="https://github.com/amachadod/adsdetective">AdsDetective</a> (research) · <a href="https://github.com/amachadod/plano">Plano</a> (budget) · Rodaje (create) · <a href="https://github.com/amachadod/signalpost">Signalpost</a> (publish) · <a href="https://github.com/amachadod/recado">Recado</a> (email) · <a href="https://github.com/amachadod/barrio">Barrio</a> (community) · <a href="https://github.com/amachadod/pulso">Pulso</a> (measure) · <a href="https://github.com/amachadod/threadline">Threadline</a> · <a href="https://github.com/amachadod/minuta">Minuta</a> · <a href="https://github.com/amachadod/posta">Posta</a></div>
   <div>Contact: <a href="mailto:albertomachdom@gmail.com">albertomachdom@gmail.com</a> · <a href="https://www.linkedin.com/in/alberto-machado-dom%C3%ADnguez-708290251/">LinkedIn</a></div>
   <div>Claims rules are a first filter, not legal advice. Product and company names belong to their owners; Rodaje is not affiliated with any video tool. MIT licence.</div>
 </div></footer>
@@ -216,6 +221,7 @@ npm run demo</pre>
 import { buildPack, approve, readiness, blockers } from "./lib/pack.js";
 import { checkClaims } from "./lib/claims.js";
 import { toMarkdown } from "./lib/markdown.js";
+import { setSource, shootList, shootCsv } from "./lib/shoot.js";
 const D = window.RODAJE.examples;
 const $ = (id) => document.getElementById(id);
 const labels = { "kettle-matcha": "Matcha kit (clean)", "clearwater-serum": "Skin serum (risky claims)", "kettle-matcha-injection": "Matcha kit (hostile notes)" };
@@ -283,11 +289,14 @@ function render() {
     const pre = h("pre", { text: s.prompts[fmt] });
     const cp = h("button", { class: "ghost", type: "button", text: "Copy prompt" });
     cp.onclick = async () => { try { await navigator.clipboard.writeText(s.prompts[fmt]); cp.textContent = "Copied"; } catch { cp.textContent = "Copy not allowed here"; } setTimeout(() => (cp.textContent = "Copy prompt"), 1600); };
-    card.append(hd, pic, h("p", { text: s.action }), s.on_screen_text ? h("p", { class: "ost", text: `On-screen text, added in editing: “${s.on_screen_text}”` }) : "",
+    card.append(hd, pic, h("div", { class: "seg", role: "group", "aria-label": `Source for scene ${s.n}` }, ...["film", "generate"].map((v) => { const b2 = h("button", { type: "button", "aria-pressed": String(s.source === v), text: v === "film" ? "Film it" : "Generate it" }); b2.onclick = () => { pack = setSource(pack, s.n, v); render(); }; return b2; })), h("p", { class: "ost", text: s.sourceWhy }), h("p", { text: s.action }), s.on_screen_text ? h("p", { class: "ost", text: `On-screen text, added in editing: “${s.on_screen_text}”` }) : "",
       ...s.issues.map((i) => h("p", { class: "flag block" }, h("span", { class: "ic", text: "fix" }), i)),
       h("details", {}, h("summary", { text: `Shot prompt (${fmt})` }), pre, h("div", { style: "margin-top:6px" }, cp)));
     return card;
   }));
+
+  const film = pack.scenes.filter((s) => s.source === "film").length;
+  $("shoot").replaceChildren(h("p", { class: "note", text: `${film} to film, ${6 - film} to generate. Finished video: ${pack.scenes.reduce((n, s) => n + s.duration, 0)} seconds.` }), ...shootList(pack).map((g) => h("div", { style: "margin-top:12px" }, h("b", { text: `${g.support}, ${g.lens}` }), h("ul", { class: "check" }, g.shots.map((x) => h("li", { text: `Scene ${x.n}, ${x.framing}, ${x.move}: ${x.action}. ${x.fps}, record ${x.seconds} s.` }))))));
 
   const flags = pack.claims;
   $("claims").replaceChildren(...(flags.length ? flags.map(flagEl) : [h("p", { class: "ok", text: "No risky claims found in the concept, scenes or caption." })]),
@@ -307,6 +316,8 @@ $("approve").onclick = () => {
 };
 $("copymd").onclick = async () => { try { await navigator.clipboard.writeText(toMarkdown(pack, { format: fmt })); $("copymd").textContent = "Copied"; } catch { $("copymd").textContent = "Copy not allowed here"; } setTimeout(() => ($("copymd").textContent = "Copy the plan (Markdown)"), 1600); };
 $("dlmd").onclick = () => { const u = URL.createObjectURL(new Blob([toMarkdown(pack, { format: fmt })], { type: "text/markdown" })); const a = h("a", { href: u, download: "rodaje-plan.md" }); document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(u); };
+
+$("dlcsv").onclick = () => { const u = URL.createObjectURL(new Blob([shootCsv(pack)], { type: "text/csv" })); const a = h("a", { href: u, download: "rodaje-shoot-list.csv" }); document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(u); };
 
 $("mytext").addEventListener("input", () => {
   const t = $("mytext").value;
