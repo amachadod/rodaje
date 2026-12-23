@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app="rodaje">
 <head>
 <meta charset="utf-8">
 <script>
@@ -11,24 +11,7 @@ else addEventListener("click", (e) => { const a = e.target.closest?.("a[href]");
 <title>Rodaje: from brief to shot list</title>
 <meta name="description" content="Turn a product brief into a 6-scene video plan: which shots to film, which to generate with AI, a shoot list, prompts, a claims check and a consistency checklist. Nothing is generated until a person approves. Portfolio project with fictional briefs.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Work+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f3efe6;--card:#fffdf8;--ink:#1c1f24;--muted:#555b63;--line:#d9d3c5;
-  --accent:#d9480f;--accent-ink:#ffffff;--accent-soft:#fbe7dc;
-  --good:#0a6e4f;--watch:#9a4a05;--bad:#b3261e;--good-bg:#dff1e8;--watch-bg:#fbeacc;--bad-bg:#fadcd9;
-  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"Work Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#14161a;--card:#1c1f24;--ink:#f1ede3;--muted:#a8aeb6;--line:#2d3138;
-  --accent:#ff7a3d;--accent-ink:#1a0b02;--accent-soft:#3a2216;
-  --good:#5fdcae;--watch:#f2b45c;--bad:#ff8f86;--good-bg:#0f2b22;--watch-bg:#33250d;--bad-bg:#3a1714;}}
-:root[data-theme="dark"]{
-  --bg:#14161a;--card:#1c1f24;--ink:#f1ede3;--muted:#a8aeb6;--line:#2d3138;
-  --accent:#ff7a3d;--accent-ink:#1a0b02;--accent-soft:#3a2216;
-  --good:#5fdcae;--watch:#f2b45c;--bad:#ff8f86;--good-bg:#0f2b22;--watch-bg:#33250d;--bad-bg:#3a1714;}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -108,19 +91,9 @@ footer .wrap>div{margin-bottom:8px}
 @media (max-width:800px){.flow{grid-template-columns:1fr 1fr}.grid2,.two{grid-template-columns:1fr}}
 @media (max-width:420px){.flow{grid-template-columns:1fr}.scenes{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="https://amachadod.github.io/oficio/assets/demo.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="#top" aria-label="Rodaje">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#1c1f24"/><path d="M6 11l28-5 1.6 6L7.6 17z" fill="#e8590c"/><path d="M10.5 10l4 5M17 9l4 5M23.5 8l4 5" stroke="#1c1f24" stroke-width="2.4"/><rect x="6" y="19" width="28" height="15" rx="2" fill="#f3efe6"/></svg>
-    Rodaje
-  </a>
-  <nav class="links" aria-label="Links">
-    <a href="https://github.com/amachadod/rodaje">Code</a>
-    <a href="https://github.com/amachadod">All projects</a>
-    <button class="ghost" id="theme" type="button" aria-label="Switch light or dark theme">Theme</button>
-  </nav>
-</div></header>
 
 <main id="top"><div class="wrap">
 <div class="hero">
@@ -232,8 +205,6 @@ const $ = (id) => document.getElementById(id);
 const labels = { "kettle-matcha": "Matcha kit (clean)", "clearwater-serum": "Skin serum (risky claims)", "kettle-matcha-injection": "Matcha kit (hostile notes)" };
 let ex = D[0], pack, fmt = "9:16";
 
-const root = document.documentElement;
-$("theme").addEventListener("click", () => { const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; root.dataset.theme = dark ? "light" : "dark"; });
 
 function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
