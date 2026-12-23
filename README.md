@@ -2,7 +2,7 @@
 
 **From brief to shot list, for real cameras and AI.** Rodaje turns a product brief into a six-scene video plan. It says which shots to film and which can be generated, writes the shoot list and the prompts, checks the claims, and waits for a person to approve.
 
-👉 **Live demo:** https://amachadod.github.io/rodaje/
+👉 **Live demo:** [open Rodaje in Oficio](https://amachadod.github.io/oficio/#rodaje)
 
 Portfolio project by Alberto Machado Domínguez. The briefs, brands and people in the examples are fictional.
 

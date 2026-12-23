@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// This demo lives inside Oficio now: opened on its own, it sends you there. Inside Oficio, links to other pages open in a new tab.
+if (top === self) { if (location.hostname === "amachadod.github.io") location.replace("https://amachadod.github.io/oficio/#rodaje"); }
+else addEventListener("click", (e) => { const a = e.target.closest?.("a[href]"); if (a && /^http/.test(a.href) && a.origin + a.pathname !== location.origin + location.pathname) { a.target = "_blank"; a.rel = "noopener"; } }, true);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rodaje: from brief to shot list</title>
 <meta name="description" content="Turn a product brief into a 6-scene video plan: which shots to film, which to generate with AI, a shoot list, prompts, a claims check and a consistency checklist. Nothing is generated until a person approves. Portfolio project with fictional briefs.">
@@ -211,7 +216,7 @@ npm run demo</pre>
 
 <footer><div class="wrap">
   <div><span class="tag">Portfolio project</span>By Alberto Machado Domínguez. Brands, people and products in the demo are fictional.</div>
-  <div>Part of a set: <a href="https://github.com/amachadod/ai-front-desk">AI Front Desk</a> · <a href="https://github.com/amachadod/adsdetective">AdsDetective</a> (research) · <a href="https://github.com/amachadod/plano">Plano</a> (budget) · Rodaje (create) · <a href="https://github.com/amachadod/signalpost">Signalpost</a> (publish) · <a href="https://github.com/amachadod/recado">Recado</a> (email) · <a href="https://github.com/amachadod/barrio">Barrio</a> (community) · <a href="https://github.com/amachadod/pulso">Pulso</a> (measure) · <a href="https://github.com/amachadod/threadline">Threadline</a> · <a href="https://github.com/amachadod/minuta">Minuta</a> · <a href="https://github.com/amachadod/posta">Posta</a></div>
+  <div>Part of a set: <a href="https://amachadod.github.io/oficio/">Oficio</a> · <a href="https://github.com/amachadod/adsdetective">AdsDetective</a> (research) · <a href="https://github.com/amachadod/plano">Plano</a> (budget) · Rodaje (create) · <a href="https://github.com/amachadod/signalpost">Signalpost</a> (publish) · <a href="https://github.com/amachadod/recado">Recado</a> (email) · <a href="https://github.com/amachadod/barrio">Barrio</a> (community) · <a href="https://github.com/amachadod/pulso">Pulso</a> (measure) · <a href="https://github.com/amachadod/minuta">Minuta</a> · <a href="https://github.com/amachadod/posta">Posta</a></div>
   <div>Contact: <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=albertomachdom@gmail.com" target="_blank" rel="noopener">albertomachdom@gmail.com</a></div>
   <div>Claims rules are a first filter, not legal advice. Product and company names belong to their owners; Rodaje is not affiliated with any video tool. MIT licence.</div>
 </div></footer>
